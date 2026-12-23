@@ -448,11 +448,17 @@ function PracticeSession({
             {config.mode === "choice" ? " · Choose one answer" : ""}
           </p>
           <div className="question-prompt">
-            <h2>
+            <h2 id="question-prompt">
+              <span className="prompt-person" lang="es">
+                {PERSONS[question.person]}
+              </span>{" "}
               <strong className="prompt-verb" lang="es">
+                <span className="prompt-bracket">[</span>
                 {question.infinitive}
+                <span className="prompt-bracket">]</span>
               </strong>{" "}
-              in <TenseHint key={question.id} categoryId={question.category} />
+              <span className="prompt-connector">in</span>{" "}
+              <TenseHint key={question.id} categoryId={question.category} />
             </h2>
           </div>
           <form
@@ -463,7 +469,6 @@ function PracticeSession({
           >
             {question.options ? (
               <ChoiceAnswer
-                person={PERSONS[question.person]}
                 options={question.options}
                 selectedIndex={selectedIndex}
                 correctAnswers={
@@ -477,15 +482,9 @@ function PracticeSession({
             ) : (
               <>
                 <div className="typed-answer-row">
-                  <label
-                    className="answer-label"
-                    htmlFor="typed-answer"
-                    lang="es"
-                  >
-                    {PERSONS[question.person]}
-                  </label>
                   <input
                     id="typed-answer"
+                    aria-labelledby="question-prompt"
                     ref={input}
                     value={text}
                     onChange={(event) => setText(event.target.value)}

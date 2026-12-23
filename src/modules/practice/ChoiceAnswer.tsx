@@ -4,7 +4,6 @@ import { choiceNumber } from "./polish.ts"
 import type { RefObject } from "react"
 
 export function ChoiceAnswer({
-  person,
   options,
   selectedIndex,
   correctAnswers,
@@ -13,7 +12,6 @@ export function ChoiceAnswer({
   onSelect,
   onSubmit,
 }: {
-  person: string
   options: readonly string[]
   selectedIndex: number | null
   correctAnswers: readonly string[] | null
@@ -53,7 +51,7 @@ export function ChoiceAnswer({
   return (
     <fieldset
       ref={fieldset}
-      aria-labelledby="choice-person"
+      aria-labelledby="question-prompt"
       className="choice-options"
       disabled={disabled}
       onKeyDown={(event) => {
@@ -68,9 +66,6 @@ export function ChoiceAnswer({
           onSubmit()
       }}
     >
-      <span id="choice-person" className="choice-person" lang="es">
-        {person}
-      </span>
       <div className="choice-list">
         {options.map((option, index) => {
           const correct =

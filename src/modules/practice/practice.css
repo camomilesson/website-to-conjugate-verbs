@@ -248,11 +248,6 @@
   align-items: center;
   gap: 1rem;
 }
-.typed-answer-row .answer-label {
-  flex-shrink: 0;
-  margin: 0;
-  font-size: 1.3rem;
-}
 .typed-answer-row #typed-answer {
   flex: 1;
   min-width: 0;
@@ -269,20 +264,14 @@
 }
 .choice-options {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem 1rem;
   align-items: start;
-}
-.choice-person {
-  font-size: 1.3rem;
-  align-self: center;
-  grid-row: 1;
 }
 .choice-list {
   min-width: 0;
 }
 .choice-options > .field-note {
-  grid-column: 2;
   margin-top: 0;
 }
 .typing-session {
