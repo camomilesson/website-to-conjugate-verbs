@@ -14,6 +14,7 @@ interface AuthContextValue extends AuthState {
   clearAccountNotice: () => void
   identityKey: string
   signIn: (remember: boolean) => void
+  signInPending: boolean
   signOut: () => Promise<void>
   retry: () => void
 }
@@ -28,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [dataRevision, setDataRevision] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [signInPending, setSignInPending] = useState(false)
   const actionPending = useRef(false)
   const oauthStart = useRef<Promise<{
     error: { message: string } | null
@@ -75,6 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })
       })
     if (sessionStorageChoice?.consumeSignIn()) {
+      actionPending.current = true
+      setSignInPending(true)
       oauthStart.current = supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: `${window.location.origin}/settings` },
@@ -82,15 +86,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     void oauthStart.current
       ?.then(({ error }) => {
-        if (error && active) setActionError(error.message)
+        if (error && active) {
+          actionPending.current = false
+          setSignInPending(false)
+          setActionError(error.message)
+        }
       })
       .catch((reason: unknown) => {
-        if (active)
+        if (active) {
+          actionPending.current = false
+          setSignInPending(false)
           setActionError(
             reason instanceof Error
               ? reason.message
               : "Could not start Google sign-in.",
           )
+        }
       })
     const params = new URLSearchParams(window.location.search)
     if (params.has("error")) {
@@ -139,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function signIn(remember: boolean) {
     if (!supabase || actionPending.current) return
     actionPending.current = true
+    setSignInPending(true)
     setAccountNotice(null)
     setActionError(null)
     try {
@@ -149,13 +161,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // verifier. The pending flag is consumed once, before the Google redirect.
       window.location.assign(`${window.location.origin}/settings`)
     } catch (reason: unknown) {
+      actionPending.current = false
+      setSignInPending(false)
       setActionError(
         reason instanceof Error
           ? reason.message
           : "Could not start Google sign-in.",
       )
-    } finally {
-      actionPending.current = false
     }
   }
   async function signOut() {
@@ -196,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ),
         clearAccountNotice: () => setAccountNotice(null),
         signIn,
+        signInPending,
         signOut,
         retry: () => {
           setActionError(null)

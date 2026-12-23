@@ -40,6 +40,7 @@ export function AccountControls() {
             <input
               type="checkbox"
               checked={remember}
+              disabled={auth.signInPending}
               onChange={(event) => setRemember(event.target.checked)}
               aria-describedby="remember-sign-in-help"
             />
@@ -52,13 +53,16 @@ export function AccountControls() {
             sessions when reopening tabs.
           </p>
           <button
-            disabled={auth.status === "error"}
+            disabled={auth.status === "error" || auth.signInPending}
             onClick={() => {
               void auth.signIn(remember)
             }}
           >
-            Continue with Google
+            {auth.signInPending
+              ? "Connecting to Google…"
+              : "Continue with Google"}
           </button>
+          {auth.signInPending && <p role="status">Opening Google sign-in…</p>}
           <p className="field-note">
             Practice without an account, or sign in to sync preferences. Guest
             answers are never imported.
